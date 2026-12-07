@@ -162,7 +162,7 @@ export const en = {
       notesPlaceholder: 'e.g. Ground level, next to the Block B entrance',
       notesHint: 'Help neighbours find and use the spot',
       underground: 'Underground spot',
-      undergroundHint: 'Only owners of an underground spot can see and book it.',
+      undergroundHint: 'Only residents with a barrier remote can see and book it.',
       document: 'Proof of ownership',
       documentAdd: 'Upload a PDF or photo',
       documentChange: 'Replace',
@@ -534,6 +534,11 @@ export const en = {
           label: 'Underground spots',
           description:
             'Residents can mark their spots as underground. When off, the option is hidden; spots already underground stay as they are.',
+        },
+        UNDERGROUND_ACCESS_FOR_ALL: {
+          label: 'Barrier remote available for every resident',
+          description:
+            'The underground parking barrier remote is available to every resident, so all of them can find and book underground spots, not only owners of an underground spot.',
         },
       },
       toast: { on: '“{{name}}” turned on', off: '“{{name}}” turned off' },

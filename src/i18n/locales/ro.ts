@@ -173,7 +173,7 @@ export const ro = {
       notesPlaceholder: 'ex. La parter, lângă intrarea în Blocul B',
       notesHint: 'Ajută-i pe vecini să găsească și să folosească locul',
       underground: 'Loc subteran',
-      undergroundHint: 'Doar proprietarii unui loc subteran îl pot vedea și rezerva.',
+      undergroundHint: 'Doar locatarii cu telecomandă pentru barieră îl pot vedea și rezerva.',
       document: 'Dovada dreptului asupra locului',
       documentAdd: 'Încarcă un PDF sau o fotografie',
       documentChange: 'Înlocuiește',
@@ -563,6 +563,11 @@ export const ro = {
           label: 'Locuri subterane',
           description:
             'Locatarii își pot marca locurile ca subterane. Când e dezactivată, opțiunea este ascunsă; locurile deja subterane rămân la fel.',
+        },
+        UNDERGROUND_ACCESS_FOR_ALL: {
+          label: 'Telecomandă barieră disponibilă pentru toți locatarii',
+          description:
+            'Telecomanda de la bariera parcării subterane este disponibilă tuturor locatarilor, așa că toți pot găsi și rezerva locuri subterane, nu doar proprietarii unui loc subteran.',
         },
       },
       toast: { on: '„{{name}}” a fost activată', off: '„{{name}}” a fost dezactivată' },
