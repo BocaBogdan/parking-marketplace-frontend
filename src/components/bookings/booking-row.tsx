@@ -20,7 +20,7 @@ import { ReservedSpot } from '@/components/bookings/reserved-spot'
 import { serverErrorMessage } from '@/lib/form'
 import { formatDate, formatDuration, formatTime, zonedDayKey } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { cancelReservation, type Reservation } from '@/queries/reservations'
+import { cancelReservation, finishReservation, type Reservation } from '@/queries/reservations'
 import type { Car } from '@/types/models'
 
 /** Cancelling closes 15 minutes before the start, so the owner isn't left guessing */
@@ -88,7 +88,9 @@ export function BookingRow({ reservation, car, now }: BookingRowProps) {
           <span className="text-sm text-muted-foreground">{t('bookings.removedCar')}</span>
         )}
 
-        {canCancel ? (
+        {phase === 'inProgress' ? (
+          <FinishBookingButton reservation={reservation} />
+        ) : canCancel ? (
           <CancelBookingButton reservation={reservation} />
         ) : (
           phase === 'confirmed' && (
@@ -148,6 +150,56 @@ function CancelBookingButton({ reservation }: { reservation: Reservation }) {
           <AlertDialogCancel>{t('bookings.cancelConfirm.keep')}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => cancel.mutate()}>
             {t('bookings.cancel')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** Leaving early: the booking ends now and the rest of its window is free again */
+function FinishBookingButton({ reservation }: { reservation: Reservation }) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'en'
+  const queryClient = useQueryClient()
+
+  const finish = useMutation({
+    mutationFn: () => finishReservation(reservation),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['reservations'] }),
+        // The freed rest of the window shows up in Find Spot again
+        queryClient.invalidateQueries({ queryKey: ['spots', 'available'] }),
+      ])
+      toast.success(t('bookings.toast.finished'))
+    },
+    onError: (error) => toast.error(serverErrorMessage(error)),
+  })
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" className="h-9 px-3" disabled={finish.isPending}>
+          {finish.isPending && <Loader2Icon className="animate-spin" />}
+          {t('bookings.finish')}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('bookings.finishConfirm.title')}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t('bookings.finishConfirm.description', {
+              spot: reservation.spot
+                ? t('spots.name', { number: reservation.spot.number })
+                : t('bookings.spotRemoved'),
+              to: formatTime(reservation.end, language),
+            })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('bookings.finishConfirm.keep')}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => finish.mutate()}>
+            {t('bookings.finish')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

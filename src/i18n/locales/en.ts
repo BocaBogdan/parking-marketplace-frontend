@@ -431,14 +431,21 @@ export const en = {
     cancelClosed: 'Can no longer be cancelled',
     cancelConfirm: {
       title: 'Cancel this booking?',
-      description: '{{spot}}, {{date}}, {{from}} – {{to}}. The spot becomes free for other neighbours.',
+      description:
+        '{{spot}}, {{date}}, {{from}} – {{to}}. The spot becomes free for other neighbours.',
+      keep: 'Keep booking',
+    },
+    finish: 'End now',
+    finishConfirm: {
+      title: 'End this booking now?',
+      description: '{{spot}} becomes free for other neighbours from now instead of {{to}}.',
       keep: 'Keep booking',
     },
     empty: {
       upcoming: 'No upcoming bookings',
       past: 'No past bookings yet',
     },
-    toast: { cancelled: 'Booking cancelled' },
+    toast: { cancelled: 'Booking cancelled', finished: 'Booking ended, the spot is free again' },
   },
   communities: {
     title: 'Communities',
@@ -522,6 +529,11 @@ export const en = {
           label: 'Spots without a document',
           description:
             'Residents register spots without uploading a proof document, and the spots are approved right away. You can still reject them.',
+        },
+        UNDERGROUND_SPOTS: {
+          label: 'Underground spots',
+          description:
+            'Residents can mark their spots as underground. When off, the option is hidden; spots already underground stay as they are.',
         },
       },
       toast: { on: '“{{name}}” turned on', off: '“{{name}}” turned off' },

@@ -10,7 +10,7 @@ import { buildingFeatureFlagsQuery, setBuildingFeatureFlag } from '@/queries/fea
 import type { BuildingFeatureFlag } from '@/types/models'
 
 // Flags the app knows how to describe; others show their key and the backend's description
-const KNOWN_FLAGS = ['SPOT_DOCUMENT_NOT_REQUIRED'] as const
+const KNOWN_FLAGS = ['SPOT_DOCUMENT_NOT_REQUIRED', 'UNDERGROUND_SPOTS'] as const
 type KnownFlag = (typeof KNOWN_FLAGS)[number]
 const isKnown = (key: string): key is KnownFlag => (KNOWN_FLAGS as readonly string[]).includes(key)
 

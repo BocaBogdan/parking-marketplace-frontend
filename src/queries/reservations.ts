@@ -68,6 +68,15 @@ export function cancelReservation(reservation: Reservation) {
   return unwrap(api.DELETE('/api/booking/{id}', { params: { path: { id: reservation.id } } }))
 }
 
+/** Ends a booking under way now, freeing the rest of its window; returns it shortened */
+export async function finishReservation(reservation: Reservation) {
+  return toReservation(
+    await unwrap<Booking>(
+      api.POST('/api/booking/{id}/finish', { params: { path: { id: reservation.id } } }),
+    ),
+  )
+}
+
 interface NewReservation {
   spotId: string
   carId: string

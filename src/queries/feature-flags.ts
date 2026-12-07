@@ -5,6 +5,9 @@ import type { BuildingFeatureFlag } from '@/types/models'
 /** Spots register without a proof PDF and are approved at once; admins can still reject them */
 export const SPOT_DOCUMENT_NOT_REQUIRED = 'SPOT_DOCUMENT_NOT_REQUIRED'
 
+/** Spots in the building can be marked underground; without it the API refuses the option */
+export const UNDERGROUND_SPOTS = 'UNDERGROUND_SPOTS'
+
 /**
  * Keys of the flags turned on in one of the user's buildings; without an id, the one they
  * joined first. The API refuses a building they aren't in.

@@ -18,7 +18,11 @@ import { LocationPicker } from '@/components/spots/location-picker'
 import { setServerErrors, useAppForm } from '@/lib/form'
 import { documentSchema } from '@/lib/spot-document'
 import { useBuildingNames, useMemberships } from '@/lib/auth'
-import { featureFlagsQuery, SPOT_DOCUMENT_NOT_REQUIRED } from '@/queries/feature-flags'
+import {
+  featureFlagsQuery,
+  SPOT_DOCUMENT_NOT_REQUIRED,
+  UNDERGROUND_SPOTS,
+} from '@/queries/feature-flags'
 import { createSpot, updateSpot } from '@/queries/spots'
 import type { Spot } from '@/types/models'
 
@@ -80,6 +84,10 @@ function SpotForm({ spot, onDone }: { spot?: Spot; onDone: () => void }) {
   const { data: flags } = useQuery(featureFlagsQuery(buildingId))
   // The building approves spots without a document, so only rejected ones go back to an admin
   const documentOptional = flags?.includes(SPOT_DOCUMENT_NOT_REQUIRED) ?? false
+  // Only buildings with the flag offer underground spots; one that already is keeps the
+  // option so its owner can still edit it or turn it off
+  const showUnderground =
+    (flags?.includes(UNDERGROUND_SPOTS) ?? false) || spot?.underground === true
 
   // Saving an edit sends the spot back for review; only a pending spot loses nothing by it
   const resubmits =
@@ -91,7 +99,8 @@ function SpotForm({ spot, onDone }: { spot?: Spot; onDone: () => void }) {
       const fields = {
         number: Number(values.number),
         description: values.description.trim(),
-        underground: values.underground,
+        // A box hidden after picking another building mustn't send a stale tick
+        underground: showUnderground && values.underground,
       }
       if (spot) return updateSpot(spot.id, fields)
       return createSpot({
@@ -225,14 +234,16 @@ function SpotForm({ spot, onDone }: { spot?: Spot; onDone: () => void }) {
             />
           )}
         </form.AppField>
-        <form.AppField name="underground">
-          {(field) => (
-            <field.CheckboxField
-              label={t('spots.form.underground')}
-              hint={t('spots.form.undergroundHint')}
-            />
-          )}
-        </form.AppField>
+        {showUnderground && (
+          <form.AppField name="underground">
+            {(field) => (
+              <field.CheckboxField
+                label={t('spots.form.underground')}
+                hint={t('spots.form.undergroundHint')}
+              />
+            )}
+          </form.AppField>
+        )}
         {!spot && (
           <>
             <form.Subscribe

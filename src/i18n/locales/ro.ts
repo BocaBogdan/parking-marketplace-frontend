@@ -455,14 +455,24 @@ export const ro = {
     cancelClosed: 'Nu mai poate fi anulată',
     cancelConfirm: {
       title: 'Anulezi această rezervare?',
-      description: '{{spot}}, {{date}}, {{from}} – {{to}}. Locul devine liber pentru ceilalți vecini.',
+      description:
+        '{{spot}}, {{date}}, {{from}} – {{to}}. Locul devine liber pentru ceilalți vecini.',
+      keep: 'Păstrează rezervarea',
+    },
+    finish: 'Încheie acum',
+    finishConfirm: {
+      title: 'Închei această rezervare acum?',
+      description: '{{spot}} devine liber pentru ceilalți vecini de acum, în loc de {{to}}.',
       keep: 'Păstrează rezervarea',
     },
     empty: {
       upcoming: 'Nicio rezervare viitoare',
       past: 'Nicio rezervare trecută încă',
     },
-    toast: { cancelled: 'Rezervarea a fost anulată' },
+    toast: {
+      cancelled: 'Rezervarea a fost anulată',
+      finished: 'Rezervarea s-a încheiat, locul este din nou liber',
+    },
   },
   communities: {
     title: 'Comunități',
@@ -548,6 +558,11 @@ export const ro = {
           label: 'Locuri fără document',
           description:
             'Locatarii înregistrează locuri fără să încarce un document doveditor, iar locurile sunt aprobate imediat. Le poți respinge în continuare.',
+        },
+        UNDERGROUND_SPOTS: {
+          label: 'Locuri subterane',
+          description:
+            'Locatarii își pot marca locurile ca subterane. Când e dezactivată, opțiunea este ascunsă; locurile deja subterane rămân la fel.',
         },
       },
       toast: { on: '„{{name}}” a fost activată', off: '„{{name}}” a fost dezactivată' },
