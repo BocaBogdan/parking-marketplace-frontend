@@ -552,6 +552,24 @@ export const en = {
       descriptionPlaceholder: 'e.g. Str. Lalelelor 12, Cluj-Napoca',
       submit: 'Create building',
     },
+    reservations: {
+      title: 'Reservations',
+      tabs: { inProgress: 'In progress', upcoming: 'Upcoming' },
+      columns: {
+        spot: 'Spot',
+        driver: 'Driver',
+        car: 'Car',
+        from: 'From',
+        to: 'To',
+        duration: 'Duration',
+      },
+      empty: {
+        inProgress: 'No reservations in progress',
+        upcoming: 'No upcoming reservations',
+      },
+      unknownDriver: 'Driver not signed in yet',
+      removedCar: 'Car removed',
+    },
     cars: {
       title: 'Cars',
       search: 'Search cars',

@@ -54,6 +54,27 @@ export function buildingSpotReservationsQuery(buildingId: string, spotId: string
   })
 }
 
+/** The Reservations tab's pills: bookings under way, and those still to come */
+export const RESERVATION_TABS = ['inProgress', 'upcoming'] as const
+export type ReservationTab = (typeof RESERVATION_TABS)[number]
+
+/** Bookings of every spot of the building that haven't ended yet, soonest first */
+export function buildingReservationsQuery(buildingId: string) {
+  return queryOptions({
+    queryKey: ['buildings', buildingId, 'reservations'],
+    queryFn: async (): Promise<AdminReservation[]> => {
+      const bookings = await unwrap<AdminSpotBooking[]>(
+        api.GET('/api/admin/{buildingId}/booking', { params: { path: { buildingId } } }),
+      )
+      return bookings.map((booking) => ({
+        ...toReservation(booking),
+        car: booking.car ?? undefined,
+        driver: booking.driver ?? undefined,
+      }))
+    },
+  })
+}
+
 /**
  * Approve (CONFIRMED) or reject (REJECTED) a spot; a rejection needs the reason the owner
  * will see. Responds with no spot, so refetch

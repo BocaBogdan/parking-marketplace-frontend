@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { BuildingMembers } from '@/components/buildings/building-members'
 import { BuildingCars } from '@/components/buildings/building-cars'
 import { BuildingFeatures } from '@/components/buildings/building-features'
+import { BuildingReservations } from '@/components/buildings/building-reservations'
 import { BuildingInviteSettings } from '@/components/buildings/building-invite-settings'
 import { BulkInviteDialog } from '@/components/buildings/bulk-invite-dialog'
 import { InviteResidentDialog } from '@/components/buildings/invite-resident-dialog'
@@ -19,11 +20,11 @@ import { formatDate } from '@/lib/format'
 import { STATS_RANGES } from '@/lib/stats'
 import { fromSorting, sortSearchSchema, toSorting } from '@/lib/table-sort'
 import { cn } from '@/lib/utils'
-import { buildingSpotsQuery } from '@/queries/admin-spots'
+import { buildingSpotsQuery, RESERVATION_TABS } from '@/queries/admin-spots'
 import { buildingQuery } from '@/queries/buildings'
 import { buildingMembersQuery, pendingInvitesQuery } from '@/queries/members'
 
-const sections = ['spots', 'users', 'cars', 'stats'] as const
+const sections = ['spots', 'reservations', 'users', 'cars', 'stats'] as const
 
 // Charts are the heaviest code on the page: load them only when the tab opens
 const BuildingStats = lazy(() => import('@/components/stats/building-stats'))
@@ -32,11 +33,12 @@ const BuildingStats = lazy(() => import('@/components/stats/building-stats'))
 const statusTabs = ['PENDING', 'CONFIRMED', 'REJECTED', 'ALL'] as const
 
 // `?invite=single` / `?invite=bulk` open the invite dialogs and `?document=<spotId>` a spot's
-// proof, so they can be linked to; `?tab=` picks Spots, Users, Cars or Statistics, `?status=`
-// the review tab, `?range=` the statistics period and `?q=` / `?page=` the cars search
+// proof, so they can be linked to; `?tab=` picks Spots, Reservations, Users, Cars or Statistics,
+// `?status=` the review tab, `?when=` in progress or upcoming reservations, `?range=` the statistics period and `?q=` / `?page=` the cars search
 const searchSchema = z.object({
   tab: z.enum(sections).optional().catch(undefined),
   status: z.enum(statusTabs).optional().catch(undefined),
+  when: z.enum(RESERVATION_TABS).optional().catch(undefined),
   invite: z.enum(['single', 'bulk']).optional().catch(undefined),
   document: z.uuid().optional().catch(undefined),
   range: z.enum(STATS_RANGES).optional().catch(undefined),
@@ -68,6 +70,7 @@ function BuildingPage() {
   const {
     tab = 'spots',
     status = 'PENDING',
+    when = 'inProgress',
     invite,
     document,
     range = '30d',
@@ -175,9 +178,9 @@ function BuildingPage() {
           >
             {key === 'stats'
               ? t('stats.title')
-              : key === 'cars'
-                ? // Counted by the API once the tab loads, so it isn't fetched up front
-                  t('buildings.cars.title')
+              : key === 'cars' || key === 'reservations'
+                ? // Counted once the tab loads, so they aren't fetched up front
+                  t(`buildings.${key}.title`)
                 : `${t(`buildings.${key}.title`)} · ${key === 'spots' ? spots.length : members.length}`}
           </Link>
         ))}
@@ -220,6 +223,13 @@ function BuildingPage() {
               />
             )}
           </>
+        ) : tab === 'reservations' ? (
+          <BuildingReservations
+            buildingId={building.id}
+            when={when}
+            sorting={sorting}
+            onSortingChange={setSorting}
+          />
         ) : tab === 'cars' ? (
           <BuildingCars
             buildingId={building.id}
