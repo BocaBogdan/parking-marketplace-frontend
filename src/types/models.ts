@@ -21,6 +21,10 @@ export interface Spot {
   description: string
   long: string
   lat: string
+  /** Building of the owning apartment, which needn't be the spot's own */
+  apartmentBuildingId: string | null
+  /** Everyone in this apartment of `apartmentBuildingId` co-owns the spot; null shares it with nobody */
+  apartment: string | null
   /** Only offered to owners of an approved underground spot (the backend filters search) */
   underground: boolean
   /**

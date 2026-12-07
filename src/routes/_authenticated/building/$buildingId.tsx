@@ -13,6 +13,7 @@ import { BuildingReservations } from '@/components/buildings/building-reservatio
 import { BuildingInviteSettings } from '@/components/buildings/building-invite-settings'
 import { BulkInviteDialog } from '@/components/buildings/bulk-invite-dialog'
 import { InviteResidentDialog } from '@/components/buildings/invite-resident-dialog'
+import { MemberDialog } from '@/components/buildings/member-dialog'
 import { SpotDocumentDialog } from '@/components/buildings/spot-document-dialog'
 import { BuildingSpotsEmpty, SpotReviewTable } from '@/components/buildings/spot-review-table'
 import { canManageBuilding, currentUserId, useIsAdmin } from '@/lib/auth'
@@ -41,6 +42,8 @@ const searchSchema = z.object({
   when: z.enum(RESERVATION_TABS).optional().catch(undefined),
   invite: z.enum(['single', 'bulk']).optional().catch(undefined),
   document: z.uuid().optional().catch(undefined),
+  // A resident's user id: opens their spots and cars over any tab
+  member: z.string().max(100).optional().catch(undefined),
   range: z.enum(STATS_RANGES).optional().catch(undefined),
   q: z.string().max(100).optional().catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
@@ -73,6 +76,7 @@ function BuildingPage() {
     when = 'inProgress',
     invite,
     document,
+    member,
     range = '30d',
     q = '',
     page = 1,
@@ -284,6 +288,20 @@ function BuildingPage() {
           </Suspense>
         )}
       </section>
+
+      <MemberDialog
+        buildingId={building.id}
+        member={members.find((m) => m.userId === member)}
+        spots={spots}
+        onOpenChange={(open) =>
+          !open &&
+          void navigate({
+            search: (prev) => ({ ...prev, member: undefined }),
+            replace: true,
+            resetScroll: false,
+          })
+        }
+      />
 
       <SpotDocumentDialog spot={viewing} onOpenChange={(open) => !open && setSearch({})} />
 

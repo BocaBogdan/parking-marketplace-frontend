@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { InfoIcon, Loader2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BusyHoursHeatmap, BusyHoursTable } from '@/components/stats/busy-hours-heatmap'
@@ -40,7 +42,11 @@ export default function BuildingStats({ buildingId, range, onRangeChange }: Buil
         </p>
         <RangePicker value={range} onChange={onRangeChange} />
       </div>
-      {stats ? <BuildingStatsBody stats={stats} unit={bucketUnit(range)} /> : <StatsLoading />}
+      {stats ? (
+        <BuildingStatsBody buildingId={buildingId} stats={stats} unit={bucketUnit(range)} />
+      ) : (
+        <StatsLoading />
+      )}
     </>
   )
 }
@@ -53,8 +59,29 @@ function StatsLoading() {
   )
 }
 
-function BuildingStatsBody({ stats, unit }: { stats: BuildingStats; unit: BucketUnit }) {
+function BuildingStatsBody({
+  buildingId,
+  stats,
+  unit,
+}: {
+  buildingId: string
+  stats: BuildingStats
+  unit: BucketUnit
+}) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  // Spots in the rankings and the utilization open the spot's page
+  const openSpot = (spotId: string) =>
+    void navigate({ to: '/building/$buildingId/spots/$spotId', params: { buildingId, spotId } })
+  const spotLink = (spotId: string, label: ReactNode) => (
+    <Link
+      to="/building/$buildingId/spots/$spotId"
+      params={{ buildingId, spotId }}
+      className="text-primary hover:underline"
+    >
+      {label}
+    </Link>
+  )
   const language = i18n.resolvedLanguage ?? 'en'
   const { kpis } = stats
   const noBookings = kpis.bookings === 0
@@ -111,12 +138,13 @@ function BuildingStatsBody({ stats, unit }: { stats: BuildingStats; unit: Bucket
           table={
             <RankingTable
               items={spotItems}
+              renderLink={spotLink}
               labelHeading={t('stats.table.spot')}
               detailHeading={t('stats.table.owner')}
             />
           }
         >
-          <RankingChart items={spotItems} />
+          <RankingChart items={spotItems} onSelect={openSpot} />
         </ChartCard>
         <ChartCard
           title={t('stats.topCars.title')}
@@ -147,9 +175,9 @@ function BuildingStatsBody({ stats, unit }: { stats: BuildingStats; unit: Bucket
         title={t('stats.utilization.title')}
         description={t('stats.utilization.description')}
         isEmpty={stats.utilization.length === 0}
-        table={<UtilizationTable rows={stats.utilization} />}
+        table={<UtilizationTable rows={stats.utilization} renderLink={spotLink} />}
       >
-        <UtilizationChart rows={stats.utilization} />
+        <UtilizationChart rows={stats.utilization} renderLink={spotLink} />
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <InfoIcon className="mt-px size-3.5 shrink-0" />
           {t('stats.utilization.note')}

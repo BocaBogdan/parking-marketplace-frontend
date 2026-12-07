@@ -4,6 +4,7 @@ import type { SortingState } from '@tanstack/react-table'
 import { Loader2Icon, SearchIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
+import { MemberLink } from '@/components/buildings/member-link'
 import { BuildingSpotsEmpty } from '@/components/buildings/spot-review-table'
 import { LicensePlate } from '@/components/cars/license-plate'
 import { DataTable } from '@/components/data-table/data-table'
@@ -75,14 +76,14 @@ export function BuildingCars({
       meta: { cellClassName: 'max-w-56' },
       cell: ({ row: { original: car } }) =>
         car.owner ? (
-          <span className="grid min-w-0">
+          <MemberLink userId={car.userId} name={displayName(car.owner) || car.owner.email}>
             <span className="truncate font-semibold">
               {displayName(car.owner) || car.owner.email}
             </span>
             {displayName(car.owner) && (
               <span className="truncate text-muted-foreground">{car.owner.email}</span>
             )}
-          </span>
+          </MemberLink>
         ) : (
           <span className="text-muted-foreground">{t('buildings.cars.unknownOwner')}</span>
         ),

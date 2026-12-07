@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
@@ -14,11 +15,21 @@ export interface RankingItem {
   minutes: number
 }
 
+/** Wraps an item's label in a link to its page; return the label as is for items without one */
+export type RenderItemLink = (key: string, label: ReactNode) => ReactNode
+
 const ROW_PX = 30
 const config = { hours: { color: 'var(--chart-1)' } } satisfies ChartConfig
 
 /** Horizontal bars, longest first, with the hours at each bar's end */
-export function RankingChart({ items }: { items: RankingItem[] }) {
+export function RankingChart({
+  items,
+  onSelect,
+}: {
+  items: RankingItem[]
+  /** Clicking a bar opens the item; the table view has the same links for keyboards */
+  onSelect?: (key: string) => void
+}) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'en'
   const data = items.map((item) => ({ ...item, hours: item.minutes / 60 }))
@@ -68,6 +79,8 @@ export function RankingChart({ items }: { items: RankingItem[] }) {
           radius={[0, 4, 4, 0]}
           maxBarSize={18}
           isAnimationActive={false}
+          className={onSelect ? 'cursor-pointer' : undefined}
+          onClick={onSelect ? (bar) => onSelect((bar.payload as RankingItem).key) : undefined}
         >
           <LabelList
             dataKey="minutes"
@@ -87,10 +100,12 @@ export function RankingTable({
   items,
   labelHeading,
   detailHeading,
+  renderLink,
 }: {
   items: RankingItem[]
   labelHeading: string
   detailHeading?: string
+  renderLink?: RenderItemLink
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'en'
@@ -109,7 +124,9 @@ export function RankingTable({
         key: item.key,
         cells: [
           index + 1,
-          <span className="font-semibold">{item.label}</span>,
+          <span className="font-semibold">
+            {renderLink ? renderLink(item.key, item.label) : item.label}
+          </span>,
           ...(detailHeading ? [item.detail ?? '—'] : []),
           item.bookings,
           formatHours(item.minutes, language),

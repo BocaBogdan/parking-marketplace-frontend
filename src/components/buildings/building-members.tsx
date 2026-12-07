@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { BuildingSpotsEmpty } from '@/components/buildings/spot-review-table'
 import { InviteActions } from '@/components/buildings/invite-actions'
+import { MemberLink } from '@/components/buildings/member-link'
 import { MemberActions } from '@/components/buildings/member-actions'
 import { DataTable } from '@/components/data-table/data-table'
 import { columnHelper } from '@/components/data-table/features'
@@ -17,7 +18,7 @@ const roleTone: Record<MembershipRole, string> = {
   RESIDENT: 'bg-muted text-muted-foreground',
 }
 
-function RoleBadge({ role }: { role: MembershipRole }) {
+export function RoleBadge({ role }: { role: MembershipRole }) {
   const { t } = useTranslation()
 
   return (
@@ -113,12 +114,12 @@ export function BuildingMembers({
       header: t('buildings.users.columns.name'),
       meta: { rowHeader: true },
       cell: ({ row: { original: member } }) => (
-        <span className="grid">
+        <MemberLink userId={member.userId} name={displayName(member.user) || member.user.email}>
           <span className="font-semibold">{displayName(member.user) || member.user.email}</span>
           {displayName(member.user) && (
             <span className="text-muted-foreground">{member.user.email}</span>
           )}
-        </span>
+        </MemberLink>
       ),
     }),
     // No apartment sorts last

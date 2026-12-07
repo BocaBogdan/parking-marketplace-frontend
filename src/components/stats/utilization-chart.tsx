@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { StatsTable } from '@/components/stats/chart-card'
+import type { RenderItemLink } from '@/components/stats/ranking-chart'
 import { formatHours } from '@/lib/format'
 import { utilizationOf } from '@/lib/stats'
 import type { BuildingStats } from '@/types/models'
@@ -30,7 +31,13 @@ function useText() {
 }
 
 /** One meter per spot: how much of the time its owner offers is actually booked */
-export function UtilizationChart({ rows }: { rows: Row[] }) {
+export function UtilizationChart({
+  rows,
+  renderLink,
+}: {
+  rows: Row[]
+  renderLink?: RenderItemLink
+}) {
   const { t } = useTranslation()
   const text = useText()
 
@@ -41,7 +48,11 @@ export function UtilizationChart({ rows }: { rows: Row[] }) {
         return (
           <li key={row.spotId} className="grid gap-1.5" title={text.detail(row)}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-semibold">{t('spots.name', { number: row.number })}</span>
+              <span className="font-semibold">
+                {renderLink
+                  ? renderLink(row.spotId, t('spots.name', { number: row.number }))
+                  : t('spots.name', { number: row.number })}
+              </span>
               <span className="text-muted-foreground tabular-nums">
                 {share === undefined
                   ? text.percent(row)
@@ -61,7 +72,13 @@ export function UtilizationChart({ rows }: { rows: Row[] }) {
   )
 }
 
-export function UtilizationTable({ rows }: { rows: Row[] }) {
+export function UtilizationTable({
+  rows,
+  renderLink,
+}: {
+  rows: Row[]
+  renderLink?: RenderItemLink
+}) {
   const { t } = useTranslation()
   const text = useText()
   return (
@@ -76,7 +93,9 @@ export function UtilizationTable({ rows }: { rows: Row[] }) {
       rows={sorted(rows).map((row) => ({
         key: row.spotId,
         cells: [
-          t('spots.name', { number: row.number }),
+          renderLink
+            ? renderLink(row.spotId, t('spots.name', { number: row.number }))
+            : t('spots.name', { number: row.number }),
           text.percent(row),
           text.hours(row.bookedMinutes),
           text.hours(row.offeredMinutes),

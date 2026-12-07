@@ -582,6 +582,14 @@ export const ro = {
       descriptionPlaceholder: 'ex. Str. Lalelelor 12, Cluj-Napoca',
       submit: 'Creează clădirea',
     },
+    member: {
+      open: 'Vezi {{name}}',
+      apartment: 'Apartamentul {{apartment}}',
+      spots: 'Locuri',
+      cars: 'Mașini',
+      noSpots: 'Niciun loc',
+      noCars: 'Nicio mașină',
+    },
     reservations: {
       title: 'Rezervări',
       tabs: { inProgress: 'În desfășurare', upcoming: 'Viitoare' },
